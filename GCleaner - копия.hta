@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GCleaner PRO - Центр Управления</title>
+    <meta http-equiv="x-ua-compatible" content="ie=9">
+    <meta charset="UTF-8">
+    <hta:application 
+        id="app.windows.globus.gcleaner.project"
+        selection="no"
+        scroll="no"
+        contextmenu="no"
+        singleinstance="yes"
+    />
+
+    <style id="dynamic-skin">
+        :root { --sidebar-width: 220px; --accent-color: #0000ff; --bg-color: #000; --side-bg: #cc0000; }
+        body {
+            text-align: center;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: #000;
+            color: white;
+            margin: 0; padding: 0;
+            overflow: hidden;
+        }
+
+        nav.sidebar { 
+            width: var(--sidebar-width); 
+            background-color: var(--side-bg); 
+            position: fixed; 
+            height: 100%; 
+            left: 0; top: 0;
+            border-right: 2px solid rgba(0,0,0,0.3);
+            padding-top: 20px;
+            z-index: 10;
+        }
+
+        .menu-item {
+            display: block; color: white; text-decoration: none;
+            padding: 12px 20px; margin: 5px 10px; border-radius: 10px;
+            cursor: pointer; background: rgba(0,0,0,0.3); text-align: left; font-size: 14px;
+        }
+        .menu-item:hover { background: rgba(255,255,255,0.2); }
+        .active { background: var(--accent-color) !important; font-weight: bold; box-shadow: 0 0 10px var(--accent-color); }
+
+        .main-content { margin-left: var(--sidebar-width); padding: 30px; height: 100%; }
+        .page { display: none; }
+        #page-home { display: block; }
+
+        .btn-action {
+            color: white; background-color: var(--accent-color);
+            border-radius: 12px; padding: 15px 35px;
+            display: inline-block; cursor: pointer; border: none;
+            font-size: 16px; font-weight: bold; margin-top: 20px;
+        }
+        .btn-action:hover { box-shadow: 0 0 20px var(--accent-color); transform: scale(1.02); }
+
+        .progress-container {
+            width: 80%; background: #222; height: 12px; border-radius: 6px;
+            margin: 20px auto; overflow: hidden; display: none;
+        }
+        #progress-bar { width: 0%; height: 100%; background: var(--accent-color); transition: width 0.3s; }
+
+        .disk-box { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; border: 1px solid #333; margin-bottom: 20px; }
+        hr { border: 0; border-top: 1px solid #333; margin: 20px 0; }
+        .status-badge { font-size: 12px; padding: 4px 8px; border-radius: 5px; background: #333; }
+    </style>
+
+    <script language="jscript">
+        var shell = new ActiveXObject("WScript.Shell");
+        var fso = new ActiveXObject("Scripting.FileSystemObject");
+        var currentVersion = "Shift"; 
+
+        window.onload = function() {
+            window.resizeTo(999, 650);
+            window.moveTo((screen.availWidth - 999) / 2, (screen.availHeight - 650) / 2);
+            updateDiskInfo();
+        };
+
+        function updateDiskInfo() {
+            try {
+                var drive = fso.GetDrive("C:");
+                var total = Math.round(drive.TotalSize / (1024*1024*1024));
+                var free = Math.round(drive.FreeSpace / (1024*1024*1024));
+                document.getElementById("disk-info").innerText = "Свободно на диске C: " + free + " ГБ из " + total + " ГБ";
+            } catch(e) {}
+        }
+
+        function showPage(pageId, element) {
+            var pages = document.getElementsByClassName("page");
+            for (var i = 0; i < pages.length; i++) pages[i].style.display = "none";
+            document.getElementById(pageId).style.display = "block";
+            
+            var links = document.getElementsByClassName("menu-item");
+            for (var j = 0; j < links.length; j++) links[j].className = "menu-item";
+            element.className = "menu-item active";
+        }
+
+        function activateKey() {
+            var key = prompt("Введите лицензионный ключ Globus Project:", "");
+            if (!key) return;
+
+            // He want to kill me if I don't delete this file --!>
+            if (key == "MASTER-2026") {
+                setVersion("Master", "#ffd700", "#1a1a1a", "#b8860b");
+                alert("АКТИВИРОВАНО: GCleaner MASTER. Доступны все функции!");
+            } 
+            else if (key == "COFFEE-TIME") {
+                setVersion("Coffee", "#6F4E37", "#2D1B0E", "#4E342E");
+                alert("УЮТНЫЙ СКИН: Coffee Edition применен!");
+            }
+            else if (key == "TEA-CEREMONY") {
+                setVersion("Tea", "#8bc34a", "#1b2d0e", "#33691e");
+                alert("УЮТНЫЙ СКИН: Tea Edition применен!");
+            }
+            else if (key == "COOKIE-CRUNCH") {
+                setVersion("Cookie", "#ffcc80", "#2d200e", "#e65100");
+                alert("УЮТНЫЙ СКИН: Cookie Edition применен! *Хруст*");
+            }
+            else if (key.toLowerCase() == "pirate") {
+                setVersion("Pirate", "#00ff00", "#000b00", "#003300");
+                alert("Йо-хо-хо! Пиратская версия разблокирована!");
+            }
+            else {
+                alert("Неверный ключ. Попробуйте еще раз или участвуйте в розыгрыше!");
+            }
+        }
+
+        function setVersion(ver, accent, bg, side) {
+            currentVersion = ver;
+            document.getElementById("ver-label").innerText = ver.toUpperCase();
+            document.getElementById("ver-status").innerText = "Версия: " + ver;
+            
+            // Динамическая смена стилей
+            var root = document.documentElement.style;
+            document.body.style.backgroundColor = bg;
+            document.getElementsByTagName("nav")[0].style.backgroundColor = side;
+            
+            // Обновление CSS переменных через тег style
+            var styleTag = document.getElementById("dynamic-skin");
+            var newCss = styleTag.innerHTML.replace(/--accent-color: [^;]+;/, "--accent-color: " + accent + ";");
+            styleTag.innerHTML = newCss;
+        }
+
+        function runCleaning() {
+            var btn = document.getElementById("main-btn");
+            var prgCont = document.getElementById("prg-cont");
+            var prgBar = document.getElementById("progress-bar");
+            var status = document.getElementById("status-text");
+
+            btn.style.display = "none";
+            prgCont.style.display = "block";
+            status.innerText = "Анализ системы...";
+
+            setTimeout(function() { 
+                status.innerText = "Удаление цифрового мусора...";
+                prgBar.style.width = "40%"; 
+                if (document.getElementById("chk-temp").checked) {
+                    try { shell.Run("cmd.exe /c del /q /f /s %TEMP%\\*.*", 0, false); } catch(e) {}
+                }
+            }, 800);
+
+            setTimeout(function() { 
+                status.innerText = (currentVersion == "Master") ? "Глубокая оптимизация Master..." : "Оптимизация...";
+                prgBar.style.width = "80%"; 
+            }, 1600);
+
+            setTimeout(function() { 
+                prgBar.style.width = "100%";
+                status.innerText = "Готово!";
+                alert("Очистка завершена! Режим: " + currentVersion);
+                btn.style.display = "inline-block";
+                prgCont.style.display = "none";
+                prgBar.style.width = "0%";
+                updateDiskInfo();
+            }, 2500);
+        }
+
+        function runTool(cmd) {
+            try { shell.Run(cmd); } catch(e) { alert("Не удалось запустить утилиту"); }
+        }
+    </script>  
+</head>
+<body>
+
+<nav class="sidebar">
+    <div style="padding: 10px; font-weight: bold; border-bottom: 1px solid rgba(0,0,0,0.2); margin-bottom: 10px;">
+        GCleaner <span id="ver-label" style="font-size: 10px; color: yellow;">Shift</span>
+    </div>
+    <div class="menu-item active" onclick="showPage('page-home', this)">Главная</div>
+    <div class="menu-item" onclick="showPage('page-tools', this)">Инструменты</div>
+    <div class="menu-item" onclick="showPage('page-settings', this)">⚙Настройки</div>
+    <div class="menu-item" onclick="showPage('page-about', this)">ℹО программе</div>
+</nav>
+
+<div class="main-content">
+    
+    <div id="page-home" class="page">
+        <h1>GCleaner <span style="color:var(--accent-color)"></span></h1>
+        <div class="disk-box" id="disk-info">Загрузка данных о диске...</div>
+        
+        <div style="margin-top:40px">
+            <p>Ваша система готова к ускорению</p>
+            <button id="main-btn" class="btn-action" onclick="runCleaning()" style="background-color: blue;">Начать очистку</button>
+            
+            <div id="prg-cont" class="progress-container">
+                <div id="progress-bar"></div>
+            </div>
+            <p id="status-text" style="color: #888;">Статус: Ожидание</p>
+        </div>
+    </div>
+
+    <div id="page-tools" class="page">
+        <h1>Системные инструменты</h1>
+        <p>Быстрый доступ для профессионалов:</p>
+        <div style="margin-top: 20px;">
+            <button class="btn-action" style="background:#444; width:250px" onclick="runTool('taskmgr.exe')">Диспетчер задач</button><br>
+            <button class="btn-action" style="background:#444; width:250px" onclick="runTool('control appwiz.cpl')">Удаление программ</button><br>
+            <button class="btn-action" style="background:#444; width:250px" onclick="runTool('regedit.exe')">Редактор реестра</button>
+        </div>
+    </div>
+
+    <div id="page-settings" class="page">
+        <h1>Настройки</h1>
+        <div style="text-align:left; display:inline-block; margin-top:20px; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px;">
+            <input type="checkbox" id="chk-temp" checked> Очищать временные папки (%TEMP%)<br>
+            <input type="checkbox" checked> Авто-анализ диска при запуске<br>
+            <input type="checkbox" id="chk-sound"> Звуковые уведомления<br>
+            <hr>
+            <p style="font-size: 12px; color: #888;">Версия ПО: 1.0.0 (Legacy Edition)</p>
+        </div>
+    </div>
+
+    <div id="page-about" class="page">
+        <h1>О программе</h1>
+        <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px; border: 1px solid #333;">
+            <p><strong>Globus Project: GCleaner</strong></p>
+            <p id="ver-status" class="status-badge">Версия: Shift (Бесплатно)</p>
+            <hr>
+            <p>Разработчик: Globus</p>
+            <button class="btn-action" style="background:#222; border: 1px solid #444;" onclick="activateKey()">🔑 ВВЕСТИ КЛЮЧ</button>
+            <br><br>
+            <button class="btn-action" style="background:green" onclick="runTool('explorer.exe %TEMP%')">Открыть Temp</button>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
